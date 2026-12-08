@@ -15,6 +15,9 @@ use RuntimeException;
 
 class Serializer
 {
+    /** Marks data that was left uncompressed because compression would not make it smaller. */
+    private const STORED_MARKER = "\x00";
+
     public function __construct(
         public string $data,
         public UrlDataConfig $config = new UrlDataConfig,
@@ -36,20 +39,30 @@ class Serializer
     public function compress(?UrlDataConfig $config = null): self
     {
         $config = $config ?? $this->config;
-        $this->data = $this->compressionDriver($config->compressionDriver)->compress(
+        $compressed = $this->compressionDriver($config->compressionDriver)->compress(
             $this->data,
             $config->compressionLevel,
         );
+
+        $this->data = strlen($compressed) <= strlen($this->data)
+            ? $compressed
+            : self::STORED_MARKER.$this->data;
 
         return $this;
     }
 
     public function decompress(?UrlDataConfig $config = null): self
     {
+        if (str_starts_with($this->data, self::STORED_MARKER)) {
+            $this->data = substr($this->data, 1);
+
+            return $this;
+        }
+
         $config = $config ?? $this->config;
         $driver = strtolower(trim((string) $config->compressionDriver));
         $compressionDriver = match ($driver) {
-            '', 'zstd' => str_starts_with($this->data, "\x1f\x8b")
+            '', 'zstd' => GzipCompressionDriver::isGzip($this->data) || GzipCompressionDriver::isDeflate($this->data)
                 ? new GzipCompressionDriver
                 : new ZstdCompressionDriver,
             default => $this->compressionDriver($driver),
@@ -62,14 +75,17 @@ class Serializer
 
     public function encode(): self
     {
-        $this->data = urlencode(base64_encode($this->data));
+        $this->data = rtrim(strtr(base64_encode($this->data), '+/', '-_'), '=');
 
         return $this;
     }
 
     public function decode(): self
     {
-        $this->data = base64_decode(urldecode($this->data));
+        // Legacy payloads were percent-encoded standard base64.
+        $data = str_contains($this->data, '%') ? urldecode($this->data) : $this->data;
+
+        $this->data = base64_decode(strtr($data, '-_', '+/'));
 
         return $this;
     }

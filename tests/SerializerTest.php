@@ -151,4 +151,53 @@ class SerializerTest extends TestCase
             $this->assertSame($payload, $driver->decompress($compressed));
         }
     }
+
+    public function test_encoded_payload_is_url_safe_without_percent_encoding(): void
+    {
+        $binary = implode('', array_map('chr', range(0, 255)));
+
+        $encoded = Serializer::make($binary)->encode()->get();
+
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9_-]+$/', $encoded);
+        $this->assertSame($binary, Serializer::make($encoded)->decode()->get());
+    }
+
+    public function test_decode_accepts_legacy_percent_encoded_base64(): void
+    {
+        $binary = "\xfb\xff\xfe\x00data";
+        $legacy = urlencode(base64_encode($binary));
+
+        $this->assertStringContainsString('%', $legacy);
+        $this->assertSame($binary, Serializer::make($legacy)->decode()->get());
+    }
+
+    public function test_incompressible_payload_is_stored_uncompressed(): void
+    {
+        foreach (['gzip', 'zstd'] as $driver) {
+            $config = new UrlDataConfig(compressionDriver: $driver);
+
+            $serialized = Serializer::make('{"a":1}', $config)->compress()->get();
+
+            $this->assertSame("\x00{\"a\":1}", $serialized);
+            $this->assertSame('{"a":1}', Serializer::make($serialized, $config)->decompress()->get());
+        }
+    }
+
+    public function test_decompress_accepts_legacy_gzip_payloads(): void
+    {
+        $payload = str_repeat('legacy gzip payload ', 5);
+
+        foreach ([null, 'gzip'] as $driver) {
+            $config = new UrlDataConfig(compressionDriver: $driver);
+
+            $this->assertSame($payload, Serializer::make(gzencode($payload, 9))->decompress($config)->get());
+        }
+    }
+
+    public function test_gzip_driver_omits_the_gzip_header(): void
+    {
+        $payload = str_repeat('compressible ', 20);
+
+        $this->assertLessThan(strlen(gzencode($payload, 9)), strlen((new GzipCompressionDriver)->compress($payload, 9)));
+    }
 }
