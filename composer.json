@@ -1,0 +1,36 @@
+{
+    "name": "jacobv123/url-data",
+    "description": "Serialize, compress and encode arrays into URL-safe payloads, and decode them back.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "rybakit/msgpack": "^0.11.3"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.27",
+        "phpunit/phpunit": "^12.5.12"
+    },
+    "suggest": {
+        "ext-zstd": "Enables zstd compression (gzip is used as a fallback)."
+    },
+    "autoload": {
+        "psr-4": {
+            "Jacobv123\\UrlData\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Jacobv123\\UrlData\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "format": "pint"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
