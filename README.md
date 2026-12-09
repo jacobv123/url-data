@@ -26,3 +26,7 @@ Payloads are encoded as unpadded URL-safe base64 (no percent-encoding needed). D
 composer install
 composer test
 ```
+
+## License
+
+This package is open-sourced software licensed under the [MIT license](LICENSE).
