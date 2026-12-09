@@ -179,3 +179,7 @@ Payloads from earlier versions (percent-encoded base64 of a bare gzip or zstd st
 composer install
 composer test
 ```
+
+## License
+
+This package is open-sourced software licensed under the [MIT license](LICENSE).

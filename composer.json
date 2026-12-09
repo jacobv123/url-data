@@ -2,7 +2,30 @@
     "name": "jacobv123/url-data",
     "description": "Serialize, compress and encode arrays into URL-safe payloads, and decode them back.",
     "type": "library",
-    "license": "proprietary",
+    "keywords": [
+        "url",
+        "encode",
+        "decode",
+        "serialize",
+        "compress",
+        "msgpack",
+        "gzip",
+        "zstd",
+        "url-safe"
+    ],
+    "homepage": "https://github.com/jacobv123/url-data",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Jacob Vandertuin",
+            "homepage": "https://github.com/jacobv123",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/jacobv123/url-data/issues",
+        "source": "https://github.com/jacobv123/url-data"
+    },
     "require": {
         "php": "^8.3",
         "rybakit/msgpack": "^0.11.3"
